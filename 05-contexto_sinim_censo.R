@@ -36,18 +36,18 @@ poblacion <- poblacion |>
 
 # Población rural ----
 
-# search_sinim_vars("población rural")
-# 
-# poblacion_rural <- get_sinim(835, anios)
-# 
-# head(poblacion_rural)
-# 
-# poblacion_rural <- poblacion_rural |> 
-#   select(cut = code,
-#          anio = year,
-#          pct_rural_c2002 = value) |> 
-#   mutate(pct_rural_c2002 = pct_rural_c2002 / 100,
-#          anio = as.numeric(anio))
+search_sinim_vars("población rural")
+
+poblacion_rural <- get_sinim(835, anios)
+
+head(poblacion_rural)
+
+poblacion_rural <- poblacion_rural |>
+  select(cut = code,
+         anio = year,
+         pct_rural_c2002 = value) |>
+  mutate(pct_rural_c2002 = pct_rural_c2002 / 100,
+         anio = as.numeric(anio))
 
 # Pobreza ----
 
@@ -114,6 +114,7 @@ distancia <- distancia |>
 sinim <- b2_comuna |> 
   select(1:4) |> 
   left_join(poblacion) |> 
+  left_join(poblacion_rural) |> 
   left_join(pobreza_casen) |> 
   left_join(gastos_municipales) |> 
   left_join(dependencia) |> 
@@ -135,12 +136,12 @@ censo_24 <- censo_24 |>
 
 # Población rural
 
-poblacion_rural <- censo_24 |> 
-  group_by(comuna, area) |> 
-  count() |> 
-  collect() |> 
-  mutate(area = if_else(area == 1, "urbano", "rural")) |> 
-  pivot_wider(names_from = area, values_from = n, values_fill = 0) |> 
+poblacion_rural <- censo_24 |>
+  group_by(comuna, area) |>
+  count() |>
+  collect() |>
+  mutate(area = if_else(area == 1, "urbano", "rural")) |>
+  pivot_wider(names_from = area, values_from = n, values_fill = 0) |>
   mutate(poblacion = urbano + rural,
          pct_rural_c2024 = rural / poblacion)
 
@@ -213,7 +214,17 @@ base_censo <- base_censo |>
 
 ## Censo 2002 ----
 
-censo_2002 <- read_rds("input/contexto/censo_2002.rds")
+censo_2002 <- read_xlsx("../Data_panel_clean_new4may.xlsx")
+
+colnames(censo_2002)
+
+censo_2002 <- censo_2002 |> 
+  select(cut = codigo_comuna, anio = year,
+         pct_indigena_c2002 = porcentaje_indigena,
+         escolaridad_18mas_c2002 = escolaridad_promedio_18mas,
+         pct_mujeres_educ_sup_c2002 = porcentaje_educ_sup_mujeres,
+         tasa_ocup_femenina_c2002 = empleo_femenino)
+
 
 
 # Plantilla base alcaldesas -----------------------------------------------
@@ -224,7 +235,8 @@ base_alcaldes <- read_rds("data/B1_candidaturas.rds") |>
 
 base_completa <- base_completa |> 
   left_join(base_alcaldes) |> 
-  left_join(base_censo)
+  left_join(base_censo) |> 
+  left_join(censo_2002)
 
 colnames(base_completa)
 
@@ -233,7 +245,8 @@ base_completa <- base_completa |>
          id_persona:fue_alcaldesa_1992_2000,
          n_cand:distancia_capital_regional,
          gasto_municipal_pc,
-         pct_rural_c2024:tasa_ocup_femenina_c2024)
+         pct_rural_c2024:tasa_ocup_femenina_c2024,
+         pct_indigena_c2002:tasa_ocup_femenina_c2002)
 
 etiquetas <- readxl::read_xlsx("../Plantilla_base_alcaldesas_261005.xlsx",
                                sheet = "Diccionario")

@@ -1,5 +1,6 @@
 
 library(tidyverse)
+library(readxl)
 
 rm(list = ls())
 
@@ -17,9 +18,21 @@ identificacion_comunal <- read_rds("data/B1_candidaturas.rds") |>
   mutate(ciclo = 1:n()) |> 
   arrange(comuna, anio)
 
-# Resultado ---------------------------------------------------------------
+# Corrección de id_persona
 
 candidaturas <- read_rds("data/B1_candidaturas.rds")
+
+correcciones <- read_xlsx("input/candidatos_dup.xlsx")
+
+candidaturas <- candidaturas |>
+  rows_update(
+    correcciones,
+    by = c("comuna", "anio", "nombre")
+  )
+
+rm(correcciones)
+
+# Resultado ---------------------------------------------------------------
 
 ## Candidaturas a alcaldesa ----
 
