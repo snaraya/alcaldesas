@@ -34,7 +34,7 @@ n_candidaturas <- candidaturas |>
   select(anio, comuna, n_cand:pct_cand_mujeres)
 
 electo_alcaldesa <- candidaturas |> 
-  filter(cargo == "alcalde" & anio != 2004) |> 
+  filter(cargo == "alcalde") |> 
   select(anio, comuna, sexo, incumbente) |> 
   mutate(variable = paste0(sexo, "_", incumbente)) |> 
   select(-sexo) |> 
@@ -52,7 +52,7 @@ n_candidaturas <- n_candidaturas |>
   select(-incumbente_mujer)
 
 alcaldesas <- candidaturas |> 
-  filter(cargo == "alcalde" & anio != 2004 & electo == 1) |> 
+  filter(cargo == "alcalde" & electo == 1) |> 
   select(anio, comuna, sexo) |> 
   mutate(alcaldesa_electa = if_else(sexo == "H", 0, 1)) |> 
   select(-sexo)
@@ -115,17 +115,17 @@ primera_alcaldesa_post_2000 <- candidaturas |>
     anio = c(1992, 1996, 2000, 2004, 2008, 2012, 2016, 2021, 2024)) |> 
   ungroup() |> 
   group_by(comuna) |> 
-  fill(anio_primera_alcaldesa, .direction = "down") |> 
+  fill(anio_primera_alcaldesa, .direction = "downup") |> 
   mutate(anio_primera_alcaldesa = if_else(!is.na(anio_primera_alcaldesa),
                                           anio_primera_alcaldesa,
                                           0))
 
 alcaldesas_2000 <- alcaldesas_1992_2000 |> 
-  select(comuna, anio, id_persona, sexo)
+  select(comuna, anio, sexo)
 
 alcaldes_electos <- candidaturas |> 
   filter(cargo == "alcalde" & electo == 1) |> 
-  select(comuna, anio, id_persona, sexo) |> 
+  select(comuna, anio, sexo) |> 
   full_join(alcaldesas_2000) |> 
   arrange(comuna, anio) |> 
   group_by(comuna) |>
@@ -137,7 +137,7 @@ alcaldes_electos <- candidaturas |>
 experiencia_mujeres_alcaldesas <- alcaldes_electos |> 
   group_by(comuna) |>
   mutate(alcaldesa_anterior = if_else(lag(sexo) == "M", 1, 0, missing = 0),
-         n_alcaldesas_previas = cumsum(sexo == "M")) |> 
+         n_alcaldesas_previas = lag(cumsum(sexo == "M"))) |> 
   filter(anio > 2000) |> 
   select(anio, comuna, alcaldesa_anterior, n_alcaldesas_previas)
 
@@ -334,6 +334,16 @@ base_votos <- base_votos |>
   mutate(across(margen_victoria:pct_nulos_blancos, ~lag(.))) |> 
   arrange(comuna, anio)
 
+colnames(base_votos)
+
+base_votos <- base_votos |> 
+  rename(margen_victoria_lag = margen_victoria,
+         pct_voto_derecha_lag = pct_voto_derecha,
+         pct_voto_izquierda_lag = pct_voto_izquierda,
+         pct_voto_indep_lag = pct_voto_indep,
+         pct_nulos_blancos_lag = pct_nulos_blancos) |> 
+  left_join(participacion)
+
 rm(votos_no_val)
 
 ## Reglas ----
@@ -341,9 +351,36 @@ rm(votos_no_val)
 base_candidatas <- base_candidatas |> 
   mutate(limite_reeleccion = if_else(anio > 2020, 1, 0),
          voto_obligatorio = if_else(anio > 2023, 1, 0)) |> 
-  left_join(base_votos) |> 
-  left_join(participacion)
+  left_join(base_votos)
 
+base_candidatas <- base_candidatas |> 
+  mutate(across(incumbente_postula:incumbente_mujer_reelecta, ~if_else(is.na(.), 0, .)))
+
+base_candidatas <- base_candidatas |> 
+  mutate(n_cand_mujeres_nuevas = n_cand_mujeres - incumbente_mujer_postula,
+         pct_cand_mujeres_nuevas = n_cand_mujeres_nuevas / (n_cand - incumbente_mujer_postula))
+
+base_candidatas <- base_candidatas |> 
+  mutate(anio_primera_alcaldesa = if_else(is.na(anio_primera_alcaldesa), 0, anio_primera_alcaldesa))
+
+
+## Comuna contó con alcaldesa en los años 1992-2000 ----
+
+base_candidatas <- base_candidatas |> 
+  mutate(alcaldesa_1992_2000 = if_else(anio_primera_alcaldesa %in% c(1992, 1996, 2000), 1, 0))
+
+## Alcaldesa por reemplazo ----
+
+base_candidatas <- base_candidatas |> 
+  mutate(alcaldesa_por_reemplazo = case_when(
+    # https://www.elmostrador.cl/dia/2020/07/01/concejala-udi-se-convierte-en-la-nueva-alcaldesa-de-tiltil-tras-fallecimiento-del-anterior-jefe-comunal/
+    comuna == "tiltil" & anio == 2021 ~ 1,
+    # https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2021/12/27/alcaldesa-suplente-asumira-en-dalcahue-tras-destitucion-de-exjefe-comunal-por-conduccion-en-ebriedad.shtml
+    comuna == "dalcahue" & anio == 2024 ~ 1,
+    # https://talaganteonline.cl/2022/07/12/zandra-maulen-jofre-asume-la-alcaldia-de-el-monte-a-diez-dias-del-tragico-deceso-de-francisco-gomez-ramirez/
+    comuna == "el monte" & anio == 2024 ~ 1,
+    T ~ NA
+  ))
 
 
 # Guardar base ------------------------------------------------------------

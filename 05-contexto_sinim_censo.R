@@ -19,35 +19,35 @@ rm(list = ls())
 b2_comuna <- read_rds("data/B2_panel_comunas.rds")
 
 anios <- c(2004, 2008, 2012, 2016, 2021, 2024)
-
+anios_tmenos1 <- c(2003, 2007, 2011, 2015, 2020, 2023)
 
 # Población ----
 
 search_sinim_vars("población comunal")
 
-poblacion <- get_sinim(826, anios)
+poblacion <- get_sinim(826, anios_tmenos1)
 
 poblacion <- poblacion |> 
   select(cut = code,
          anio = year,
          poblacion = value) |> 
-  mutate(anio = as.numeric(anio))
+  mutate(anio = as.numeric(anio) +1)
 
 
 # Población rural ----
 
-search_sinim_vars("población rural")
-
-poblacion_rural <- get_sinim(835, anios)
-
-head(poblacion_rural)
-
-poblacion_rural <- poblacion_rural |> 
-  select(cut = code,
-         anio = year,
-         pct_rural_c2002 = value) |> 
-  mutate(pct_rural_c2002 = pct_rural_c2002 / 100,
-         anio = as.numeric(anio))
+# search_sinim_vars("población rural")
+# 
+# poblacion_rural <- get_sinim(835, anios)
+# 
+# head(poblacion_rural)
+# 
+# poblacion_rural <- poblacion_rural |> 
+#   select(cut = code,
+#          anio = year,
+#          pct_rural_c2002 = value) |> 
+#   mutate(pct_rural_c2002 = pct_rural_c2002 / 100,
+#          anio = as.numeric(anio))
 
 # Pobreza ----
 
@@ -68,7 +68,7 @@ pobreza_casen <- pobreza_casen |>
 
 search_sinim_vars("gastos municipales")
 
-gastos_municipales <- get_sinim(1093, anios)
+gastos_municipales <- get_sinim(1093, anios_tmenos1)
 
 head(gastos_municipales)
 
@@ -76,13 +76,13 @@ gastos_municipales <- gastos_municipales |>
   select(cut = code,
          anio = year,
          gasto_municipal = value) |> 
-  mutate(anio = as.numeric(anio))
+  mutate(anio = as.numeric(anio) + 1)
 
 # Dependencia del FCM ----
 
 search_sinim_vars("fondo común")
 
-dependencia <- get_sinim(1272, anios)
+dependencia <- get_sinim(1272, anios_tmenos1)
 
 head(dependencia)
 
@@ -90,7 +90,7 @@ dependencia <- dependencia |>
   select(cut = code,
          anio = year,
          dependencia_fcm = value) |> 
-  mutate(anio = as.numeric(anio),
+  mutate(anio = as.numeric(anio) + 1,
          dependencia_fcm = dependencia_fcm / 100,)
 
 
@@ -114,7 +114,6 @@ distancia <- distancia |>
 sinim <- b2_comuna |> 
   select(1:4) |> 
   left_join(poblacion) |> 
-  left_join(poblacion_rural) |> 
   left_join(pobreza_casen) |> 
   left_join(gastos_municipales) |> 
   left_join(dependencia) |> 
@@ -122,7 +121,7 @@ sinim <- b2_comuna |>
 
 sinim <- sinim |> 
   mutate(gasto_municipal_pc = gasto_municipal / poblacion) |> 
-  select(-c(pct_rural_c2002, gasto_municipal))
+  select(-c(gasto_municipal))
 
 base_completa <- b2_comuna |> 
   left_join(sinim)
@@ -159,9 +158,9 @@ poblacion_indigena <- censo_24 |>
 # Años promedio de escolaridad, población +18
 
 escolaridad_promedio <- censo_24 |> 
-  filter(edad >= 18 | escolaridad != -99) |> 
+  filter(edad >= 18 & escolaridad != -99) |> 
   group_by(comuna) |> 
-  summarise(promedio_esc = mean(escolaridad)) |> 
+  summarise(escolaridad_18mas_c2024 = mean(escolaridad)) |> 
   collect()
 
 # Mujeres + 25 con educación superior / mujeres + 25
@@ -212,11 +211,15 @@ base_censo <- base_censo |>
   select(comuna, ends_with("c2024")) |> 
   rename(cut = comuna)
 
+## Censo 2002 ----
+
+censo_2002 <- read_rds("input/contexto/censo_2002.rds")
+
 
 # Plantilla base alcaldesas -----------------------------------------------
 
 
-base_alcaldes <- read_rds("data/b1.rds") |> 
+base_alcaldes <- read_rds("data/B1_candidaturas.rds") |> 
   filter(cargo == "alcalde" & electo == 1)
 
 base_completa <- base_completa |> 
@@ -228,7 +231,8 @@ colnames(base_completa)
 base_completa <- base_completa |> 
   select(cut:ciclo,
          id_persona:fue_alcaldesa_1992_2000,
-         n_cand_mujeres:distancia_capital_regional,
+         n_cand:distancia_capital_regional,
+         gasto_municipal_pc,
          pct_rural_c2024:tasa_ocup_femenina_c2024)
 
 etiquetas <- readxl::read_xlsx("../Plantilla_base_alcaldesas_261005.xlsx",

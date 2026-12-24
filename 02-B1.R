@@ -46,6 +46,9 @@ alcaldes_limpia <- alcaldes |>
          #fue_alcaldesa_1992_2000
          )
 
+independientes <- alcaldes_limpia |> 
+  select(cut, comuna, anio, partido:indep_fuera_pacto)
+
 # Incumbentes -------------------------------------------------------------
 
 alcaldes_electos <- read_rds("input/alcaldes_electos.rds")
@@ -105,6 +108,14 @@ alcaldes_limpia <- alcaldes_limpia |>
 
 # Experiencia anterior con alcaldesas en la comuna
 
+cols <- c("comuna", "region", "cargo", "nombre", "sexo_fuente", "partido")
+
+alcaldes_limpia <- alcaldes_limpia |> 
+  ungroup() |> 
+# Estandarización de nombres de columnas
+  mutate(across(all_of(cols), 
+              ~str_to_lower(stringi::stri_trans_general(., "latin-ascii")))) 
+
 mujeres_municipales <- read_rds("input/mujeres_municipales_1992_2000.rds")
 
 mujeres_municipales <- mujeres_municipales |> 
@@ -117,13 +128,9 @@ alcaldes_limpia <- alcaldes_limpia |>
 
 # Estandarización de nombres y variables dummy
 
-cols <- c("comuna", "region", "cargo", "nombre", "sexo_fuente", "partido")
 
 alcaldes_limpia <- alcaldes_limpia |> 
-  ungroup() |> 
-  # Estandarización de nombres de columnas
-  mutate(across(all_of(cols), 
-                ~str_to_lower(stringi::stri_trans_general(., "latin-ascii")))) |> 
+  ungroup()|> 
   # Completar con 0
   mutate(incumbente = if_else(is.na(incumbente) & anio != 2004, 0, incumbente),
          fue_alcaldesa_1992_2000 = if_else(is.na(fue_alcaldesa_1992_2000), 0, fue_alcaldesa_1992_2000))
@@ -144,7 +151,8 @@ concejales_limpia <- concejales |>
   mutate(cargo = "CONCEJAL",
          sexo_fuente = "SERVEL, BASE TRAYECTORIAS",
          independiente = if_else(str_detect(partido, "^INDEPENDIENTE"), 1, 0),
-         indep_fuera_pacto = if_else(independiente == 1 & str_detect(pacto, "INDEPENDIENTE"), 1, 0),
+         indep_fuera_pacto = if_else(independiente == 1 & 
+                                       str_detect(pacto, "^INDEPENDIENTES($| \\(FUERA DE PACTO\\))"), 1, 0),
          electo = if_else(resultado_en_eleccion == "CONCEJAL", 1, 0),
          sexo = recode_values(sexo, 
                               "HOMBRE" ~ "H", 
@@ -170,7 +178,16 @@ concejales_limpia <- concejales |>
          #incumbente,
          #concejal_previo,
          #fue_alcaldesa_1992_2000
-  )
+  ) |> 
+  ungroup() |> 
+  # Estandarización de nombres de columnas
+  mutate(across(all_of(cols), 
+                ~str_to_lower(stringi::stri_trans_general(., "latin-ascii")))) 
+
+independientes <- alcaldes_limpia |> 
+  select(cut, comuna, anio, partido:indep_fuera_pacto)
+
+
 
 # Incumbentes -------------------------------------------------------------
 
@@ -179,6 +196,8 @@ concejales_electos <- read_rds("input/concejales_electos.rds")
 incumbentes <- concejales_electos |> 
   select(anio, comuna, id_persona = id_candidato) |> 
   filter(anio != 2024) |> 
+  ungroup() |> 
+  mutate(comuna = str_to_lower(stringi::stri_trans_general(comuna, "latin-ascii"))) |> 
   mutate(anio = case_when(
     anio == 2004 ~ 2008,
     anio == 2008 ~ 2012,
