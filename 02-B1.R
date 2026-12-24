@@ -242,4 +242,3 @@ b1 <- b1 |>
 # Guardar B1
 
 write_rds(b1, "data/B1_candidaturas.rds")
-writexl::write_xlsx(b1, "data/B1_candidaturas.xlsx")
