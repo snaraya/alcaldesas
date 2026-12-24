@@ -99,6 +99,7 @@ base_general_participacion <- base_general_participacion |>
   )) |> 
   mutate(comuna = str_to_lower(stringi::stri_trans_general(comuna, "latin-ascii")))
 
+
 write_rds(base_general_participacion, "input/participacion.rds")
 
 

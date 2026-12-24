@@ -8,7 +8,7 @@ rm(list = ls())
 
 # Identificación comunal --------------------------------------------------
 
-identificacion_comunal <- read_rds("data/b1.rds") |> 
+identificacion_comunal <- read_rds("data/B1_candidaturas.rds") |> 
   select(cut,
          comuna,
          region, anio) |> 
@@ -19,7 +19,7 @@ identificacion_comunal <- read_rds("data/b1.rds") |>
 
 # Resultado ---------------------------------------------------------------
 
-candidaturas <- read_rds("data/b1.rds")
+candidaturas <- read_rds("data/B1_candidaturas.rds")
 
 ## Candidaturas a alcaldesa ----
 
@@ -343,8 +343,6 @@ base_candidatas <- base_candidatas |>
          voto_obligatorio = if_else(anio > 2023, 1, 0)) |> 
   left_join(base_votos) |> 
   left_join(participacion)
-
-## Alcaldesa por reemplazo ----
 
 
 

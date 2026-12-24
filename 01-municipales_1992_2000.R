@@ -4,7 +4,7 @@ library(readxl)
 
 # Elecciones municipales 1992 - 2000 --------------------------------------
 
-df_municipales <- read_xlsx("data/resultados_municipales_1992_2000.xlsx") |> 
+df_municipales <- read_xlsx("input/resultados_municipales_1992_2000.xlsx") |> 
   janitor::clean_names()
 
 colnames(df_municipales)
@@ -23,7 +23,7 @@ df_municipales <- df_municipales |>
 
 # Unir con base de trayectoria
 
-df_trayectoria <- read_xlsx("data/trayectoria_candidato.xlsx", skip = 6) |> 
+df_trayectoria <- read_xlsx("input/trayectoria_candidato.xlsx", skip = 6) |> 
   janitor::clean_names()
 
 df_trayectoria <- df_trayectoria |> 

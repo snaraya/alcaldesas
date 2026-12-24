@@ -1,4 +1,5 @@
 library(tidyverse)
+library(labelled)
 
 
 # BASE B1
@@ -107,14 +108,12 @@ alcaldes_limpia <- alcaldes_limpia |>
 mujeres_municipales <- read_rds("input/mujeres_municipales_1992_2000.rds")
 
 mujeres_municipales <- mujeres_municipales |> 
-  select(comuna, id_candidato) |> 
+  select(comuna, id_persona) |> 
   distinct() |> 
   mutate(fue_alcaldesa_1992_2000 = 1)
 
 alcaldes_limpia <- alcaldes_limpia |> 
-  left_join(mujeres_municipales,
-            by = c("comuna" = "comuna",
-                   "id_persona" = "id_candidato"))
+  left_join(mujeres_municipales)
 
 # Estandarización de nombres y variables dummy
 
@@ -128,7 +127,6 @@ alcaldes_limpia <- alcaldes_limpia |>
   # Completar con 0
   mutate(incumbente = if_else(is.na(incumbente) & anio != 2004, 0, incumbente),
          fue_alcaldesa_1992_2000 = if_else(is.na(fue_alcaldesa_1992_2000), 0, fue_alcaldesa_1992_2000))
-
 
 
 
@@ -214,9 +212,7 @@ concejales_limpia <- concejales_limpia |>
 # Alcaldesa en periodo 1992-2000
 
 concejales_limpia <- concejales_limpia |> 
-  left_join(mujeres_municipales,
-            by = c("comuna" = "comuna",
-                   "id_persona" = "id_candidato"))
+  left_join(mujeres_municipales)
 
 # Estandarización de nombres y variables dummy
 
@@ -239,6 +235,26 @@ b1 <- bind_rows(alcaldes_limpia,
 b1 <- b1 |> 
   arrange(cut, comuna, cargo, anio)
 
+etiquetas <- readxl::read_xlsx("../Plantilla_base_alcaldesas_261005.xlsx",
+                               sheet = "Diccionario")
+
+variables <- colnames(b1)
+
+etiquetas <- etiquetas |> 
+  filter(Variable %in% variables) |> 
+  select(Variable, Descripción)
+
+labels <- etiquetas |>
+  filter(Variable %in% names(b1)) |>
+  select(Variable, Descripción) |>
+  tibble::deframe() |>
+  as.list()
+
+var_label(b1) <- labels
+
 # Guardar B1
 
 write_rds(b1, "data/B1_candidaturas.rds")
+writexl::write_xlsx(b1, "data/B1_candidaturas.xlsx")
+haven::write_dta(b1, "data/B1_candidaturas.dta")
+haven::write_sav(b1, "data/B1_candidaturas.sav")
