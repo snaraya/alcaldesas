@@ -18,20 +18,8 @@ identificacion_comunal <- read_rds("data/B1_candidaturas.rds") |>
   mutate(ciclo = 1:n()) |> 
   arrange(comuna, anio)
 
-# Corrección de id_persona
-
 candidaturas <- read_rds("data/B1_candidaturas.rds")
-
-correcciones <- read_xlsx("input/candidatos_dup.xlsx")
-
-candidaturas <- candidaturas |>
-  rows_update(
-    correcciones,
-    by = c("comuna", "anio", "nombre")
-  )
-
-rm(correcciones)
-
+ 
 # Resultado ---------------------------------------------------------------
 
 ## Candidaturas a alcaldesa ----
@@ -394,6 +382,9 @@ base_candidatas <- base_candidatas |>
     comuna == "el monte" & anio == 2024 ~ 1,
     T ~ NA
   ))
+
+base_2016 <- base_candidatas |> 
+  filter(anio == 2016)
 
 
 # Guardar base ------------------------------------------------------------

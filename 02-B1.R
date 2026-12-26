@@ -9,8 +9,11 @@ library(labelled)
 
 alcaldes <- read_rds("input/alcaldes_candidatos.rds")
 
+
+# Corrección de id_persona
+
 alcaldes |> 
-  group_by(pacto) |> 
+  group_by(partido) |> 
   count() |> 
   print(n = 100)
 
@@ -18,7 +21,10 @@ alcaldes_limpia <- alcaldes |>
   mutate(cargo = "ALCALDE",
          sexo_fuente = "SERVEL, BASE TRAYECTORIAS",
          independiente = if_else(str_detect(partido, "^INDEPENDIENTE"), 1, 0),
-         indep_fuera_pacto = if_else(independiente == 1 & str_detect(pacto, "INDEPENDIENTE"), 1, 0),
+         indep_fuera_pacto = if_else(independiente == 1 & 
+                                       pacto %in% c("CANDIDATURA INDEPENDIENTE", 
+                                                    "INDEPENDIENTES", 
+                                                    "INDEPENDIENTES (FUERA DE PACTO)"), 1, 0),
          electo = if_else(resultado_en_eleccion == "ALCALDE", 1, 0),
          sexo = recode_values(sexo, 
                               "HOMBRE" ~ "H", 
@@ -110,11 +116,11 @@ alcaldes_limpia <- alcaldes_limpia |>
 
 cols <- c("comuna", "region", "cargo", "nombre", "sexo_fuente", "partido")
 
-alcaldes_limpia <- alcaldes_limpia |> 
-  ungroup() |> 
+alcaldes_limpia <- alcaldes_limpia |>
+  ungroup() |>
 # Estandarización de nombres de columnas
-  mutate(across(all_of(cols), 
-              ~str_to_lower(stringi::stri_trans_general(., "latin-ascii")))) 
+  mutate(across(all_of(cols),
+              ~str_to_lower(stringi::stri_trans_general(., "latin-ascii"))))
 
 mujeres_municipales <- read_rds("input/mujeres_municipales_1992_2000.rds")
 
@@ -152,7 +158,9 @@ concejales_limpia <- concejales |>
          sexo_fuente = "SERVEL, BASE TRAYECTORIAS",
          independiente = if_else(str_detect(partido, "^INDEPENDIENTE"), 1, 0),
          indep_fuera_pacto = if_else(independiente == 1 & 
-                                       str_detect(pacto, "^INDEPENDIENTES($| \\(FUERA DE PACTO\\))"), 1, 0),
+                                       pacto %in% c("CANDIDATURA INDEPENDIENTE", 
+                                                    "INDEPENDIENTES", 
+                                                    "INDEPENDIENTES (FUERA DE PACTO)"), 1, 0),
          electo = if_else(resultado_en_eleccion == "CONCEJAL", 1, 0),
          sexo = recode_values(sexo, 
                               "HOMBRE" ~ "H", 
@@ -236,10 +244,10 @@ concejales_limpia <- concejales_limpia |>
 # Estandarización de nombres y variables dummy
 
 concejales_limpia <- concejales_limpia |> 
-  ungroup() |> 
+  ungroup() |>
   # Estandarización de nombres de columnas
-  mutate(across(all_of(cols), 
-                ~str_to_lower(stringi::stri_trans_general(., "latin-ascii")))) |> 
+  mutate(across(all_of(cols),
+                ~str_to_lower(stringi::stri_trans_general(., "latin-ascii")))) |>
   # Completar con 0
   mutate(incumbente = if_else(is.na(incumbente) & anio != 2004, 0, incumbente),
          fue_alcaldesa_1992_2000 = if_else(is.na(fue_alcaldesa_1992_2000), 0, fue_alcaldesa_1992_2000))
@@ -270,6 +278,24 @@ labels <- etiquetas |>
   as.list()
 
 var_label(b1) <- labels
+
+
+# Corrección id_persona
+
+correcciones <- read_xlsx("input/candidatos_dup.xlsx")
+
+b1 <- b1 |>
+  rows_update(
+    correcciones,
+    by = c("comuna", "anio", "nombre")
+  )
+
+rm(correcciones)
+
+
+b1 <- b1 |>
+  mutate(across(c(incumbente, concejal_previo),
+                ~ if_else(id_persona > 2000000, 0, .x)))
 
 # Guardar B1
 

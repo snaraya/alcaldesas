@@ -354,18 +354,22 @@ display: none;
 
 <div id="bases-municipales-de-chile-20042024" class="section level1">
 <h1>Bases municipales de Chile, 2004–2024</h1>
-<p>Construcción de bases sobre candidaturas y alcaldesas en 345 comunas,
-para las elecciones de 2004, 2008, 2012, 2016, 2021 y 2024.</p>
+<p>Candidaturas y alcaldesas en 345 comunas, elecciones de 2004, 2008,
+2012, 2016, 2021 y 2024.</p>
 <table>
 <colgroup>
-<col width="33%" />
-<col width="33%" />
-<col width="33%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
 </colgroup>
 <thead>
 <tr class="header">
 <th>Base</th>
-<th>Unidad de observación</th>
+<th>Unidad</th>
+<th>Dimensión</th>
+<th>Llave</th>
 <th>Script</th>
 </tr>
 </thead>
@@ -373,73 +377,104 @@ para las elecciones de 2004, 2008, 2012, 2016, 2021 y 2024.</p>
 <tr class="odd">
 <td><code>B1_candidaturas</code></td>
 <td>Persona candidata × cargo × elección</td>
-<td><code>02-B1.R</code></td>
+<td>74.240 × 19</td>
+<td><code>cut</code>, <code>anio</code>, <code>cargo</code>,
+<code>id_persona</code></td>
+<td>02</td>
 </tr>
 <tr class="even">
 <td><code>B2_panel_comunas</code></td>
 <td>Comuna × elección</td>
-<td><code>04-B2.R</code></td>
+<td>2.070 × 33</td>
+<td><code>cut</code>, <code>anio</code></td>
+<td>04</td>
 </tr>
 <tr class="odd">
 <td><code>B2_panel_comunas_contexto</code></td>
-<td>Panel B2 con datos del alcalde electo y contexto</td>
-<td><code>05-contexto_sinim_censo.R</code></td>
+<td>Comuna × elección</td>
+<td>2.070 × 59</td>
+<td><code>cut</code>, <code>anio</code></td>
+<td>05</td>
 </tr>
 </tbody>
 </table>
-<p>La definición de cada variable está en la hoja
-<code>Diccionario</code> de
-<code>Plantilla_base_alcaldesas_261005.xlsx</code>.</p>
+<p>La construcción detallada, con código, está en
+<code>Libro_de_codigos.docx</code>.</p>
 <div id="requisitos" class="section level2">
 <h2>Requisitos</h2>
 <ul>
-<li>R con <code>dplyr</code> 1.2.0 o superior (se usan
-<code>recode_values()</code> y <code>replace_values()</code>).</li>
-<li>Conexión a internet para descargar datos de SINIM (script 05).</li>
+<li>R con <code>dplyr</code> 1.2.0 o superior
+(<code>recode_values()</code>, <code>replace_values()</code>).</li>
+<li>Internet para SINIM (script 05).</li>
 </ul>
 <pre class="r"><code>install.packages(c(&quot;tidyverse&quot;, &quot;readxl&quot;, &quot;writexl&quot;, &quot;haven&quot;, &quot;labelled&quot;,
                    &quot;janitor&quot;, &quot;stringi&quot;, &quot;sjmisc&quot;, &quot;arrow&quot;, &quot;pak&quot;))
 pak::pak(&quot;robsalasco/sinimr&quot;)
 pak::pak(&quot;snaraya/votosCL&quot;)</code></pre>
 </div>
-<div id="estructura-de-carpetas" class="section level2">
-<h2>Estructura de carpetas</h2>
-<pre class="text"><code>carpeta_superior/
-├── Plantilla_base_alcaldesas_261005.xlsx
-└── proyecto/                     &lt;- directorio de trabajo
-    ├── 00-municipales_2004_2024.R
-    ├── 01-municipales_1992_2000.R
-    ├── 02-B1.R
-    ├── 03-participacion.R
-    ├── 04-B2.R
-    ├── 05-contexto_sinim_censo.R
-    ├── input/
-    │   ├── resultados_municipales_1992_2000.xlsx
-    │   ├── trayectoria_candidato.xlsx
-    │   ├── codigos_comunales.rda
-    │   ├── participacion/
-    │   │   ├── 2012_10_Alcaldes_DatosEleccion.xlsx
-    │   │   ├── 2016_10_Alcaldes_DatosEleccion.xlsx
-    │   │   ├── 2021_05_Alcaldes_Datos_Eleccion.xlsx
-    │   │   └── 2024_10_Alcaldes_Datos_Eleccion.xlsx
-    │   └── contexto/
-    │       └── personas_censo2024.parquet
-    └── data/                     &lt;- salidas finales</code></pre>
-<p>Las carpetas <code>input/</code> y <code>data/</code> deben existir
-antes de ejecutar los scripts.</p>
+<div id="archivos-de-entrada" class="section level2">
+<h2>Archivos de entrada</h2>
+<p>Las rutas son relativas a la carpeta del proyecto. <code>../</code>
+indica la carpeta superior.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Archivo</th>
+<th>Lo usa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>input/resultados_municipales_1992_2000.xlsx</td>
+<td>01</td>
+</tr>
+<tr class="even">
+<td>input/trayectoria_candidato.xlsx</td>
+<td>01</td>
+</tr>
+<tr class="odd">
+<td>input/codigos_comunales.rda</td>
+<td>01</td>
+</tr>
+<tr class="even">
+<td>input/candidatos_dup.xlsx (correcciones manuales)</td>
+<td>02</td>
+</tr>
+<tr class="odd">
+<td>input/participacion/2012_10_Alcaldes_DatosEleccion.xlsx</td>
+<td>03</td>
+</tr>
+<tr class="even">
+<td>input/participacion/2016_10_Alcaldes_DatosEleccion.xlsx</td>
+<td>03</td>
+</tr>
+<tr class="odd">
+<td>input/participacion/2021_05_Alcaldes_Datos_Eleccion.xlsx</td>
+<td>03</td>
+</tr>
+<tr class="even">
+<td>input/participacion/2024_10_Alcaldes_Datos_Eleccion.xlsx</td>
+<td>03</td>
+</tr>
+<tr class="odd">
+<td>input/contexto/personas_censo2024.parquet</td>
+<td>05</td>
+</tr>
+</tbody>
+</table>
+<p>Las carpetas <code>input/</code> y <code>data/</code> deben
+existir.</p>
 </div>
 <div id="ejecución" class="section level2">
 <h2>Ejecución</h2>
-<p>Abrir el proyecto de R (<code>.Rproj</code>) o fijar la carpeta del
-proyecto como directorio de trabajo, y ejecutar en este orden:</p>
 <pre class="r"><code>source(&quot;00-municipales_2004_2024.R&quot;)
 source(&quot;01-municipales_1992_2000.R&quot;)
 source(&quot;02-B1.R&quot;)
 source(&quot;03-participacion.R&quot;)
 source(&quot;04-B2.R&quot;)
 source(&quot;05-contexto_sinim_censo.R&quot;)</code></pre>
-<p>Los scripts 03, 04 y 05 comienzan con <code>rm(list = ls())</code>:
-borran los objetos del entorno.</p>
+<p>Los scripts 03, 04 y 05 borran el entorno con
+<code>rm(list = ls())</code>.</p>
 <table>
 <colgroup>
 <col width="33%" />
@@ -449,108 +484,857 @@ borran los objetos del entorno.</p>
 <thead>
 <tr class="header">
 <th>Script</th>
-<th>Qué hace</th>
-<th>Principales salidas</th>
+<th>Entradas principales</th>
+<th>Salidas</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>00</td>
-<td>Prepara candidatos y electos 2004–2024 desde
-<code>votosCL</code></td>
-<td><code>input/*.rds</code> de alcaldes y concejales</td>
+<td>votosCL</td>
+<td>input/: candidatos, electos y totales (.rds)</td>
 </tr>
 <tr class="even">
 <td>01</td>
-<td>Prepara resultados 1992–2000 y alcaldesas electas</td>
-<td><code>input/mujeres_municipales_1992_2000.rds</code>,
-<code>input/municipales_2000.rds</code></td>
+<td>Resultados 1992–2000, trayectoria, códigos</td>
+<td>input/mujeres_municipales_1992_2000, input/municipales_2000</td>
 </tr>
 <tr class="odd">
 <td>02</td>
-<td>Construye B1</td>
-<td><code>data/B1_candidaturas</code> (<code>.rds</code>,
-<code>.xlsx</code>, <code>.dta</code>, <code>.sav</code>)</td>
+<td>Salidas de 00 y 01, candidatos_dup</td>
+<td>data/B1_candidaturas (.rds, .xlsx, .dta, .sav)</td>
 </tr>
 <tr class="even">
 <td>03</td>
-<td>Calcula la participación electoral</td>
-<td><code>input/participacion.rds</code></td>
+<td>Planillas de participación</td>
+<td>input/participacion.rds</td>
 </tr>
 <tr class="odd">
 <td>04</td>
-<td>Construye el panel comunal</td>
-<td><code>data/B2_panel_comunas.rds</code></td>
+<td>B1 y salidas de 00, 01 y 03</td>
+<td>data/B2_panel_comunas.rds (33 variables)</td>
 </tr>
 <tr class="even">
 <td>05</td>
-<td>Agrega datos de SINIM y Censo</td>
-<td><code>data/B2_panel_comunas_contexto</code> (<code>.rds</code>,
-<code>.xlsx</code>, <code>.dta</code>, <code>.sav</code>)</td>
+<td>B2, B1, SINIM, Censo, base externa</td>
+<td>data/B2_panel_comunas_contexto (.rds, .xlsx, .dta, .sav)</td>
 </tr>
 </tbody>
 </table>
-<p>Después de modificar un script, volver a ejecutar los que dependen de
-sus salidas.</p>
+<div id="correcciones-manuales-99-revisiones.r" class="section level3">
+<h3>Correcciones manuales (<code>99-revisiones.R</code>)</h3>
+<p><code>99-revisiones.R</code> no forma parte de la secuencia. Lee B1 y
+lista los identificadores que aparecen con ambos sexos; con él se
+descargó <code>input/candidatos_dup.xlsx</code> (la línea de exportación
+está hoy comentada) y luego se corrigió a mano. Ese archivo corregido es
+un insumo de <code>02</code>: debe conservarse, porque volver a
+exportarlo no recupera las correcciones.</p>
+</div>
 </div>
 <div id="criterios-de-uso" class="section level2">
 <h2>Criterios de uso</h2>
 <ul>
 <li>Las variables <code>_lag</code> corresponden a la elección
 anterior.</li>
-<li>Las variables <code>_c2024</code> provienen del Censo 2024, aunque
-el diccionario pide el Censo 2002. Son posteriores a las elecciones: no
-interpretarlas como línea base.</li>
-<li><code>pct_voto_derecha_lag</code>,
-<code>pct_voto_izquierda_lag</code> y <code>pct_voto_indep_lag</code> se
-clasifican por pacto, no por partido. No siempre suman 100%.</li>
-<li><code>voto_obligatorio</code> vale 1 solo en 2024, según el
-diccionario. No refleja el voto obligatorio de 2004 y 2008.</li>
-<li><code>pacto</code> contiene la letra o código de la lista, no el
-nombre del pacto.</li>
+<li><code>NA</code> es sin dato o sin verificar: no reemplazar por
+0.</li>
+<li><code>pacto</code> es el código de la lista, no el nombre del
+pacto.</li>
 </ul>
-</div>
-<div id="alcaldesas-por-reemplazo-lista-parcial" class="section level2">
-<h2>Alcaldesas por reemplazo (lista parcial)</h2>
-<p>Se registran en la fila de la elección siguiente (t-1).</p>
+<div id="clasificación-de-pactos-voto-a-alcalde" class="section level3">
+<h3>Clasificación de pactos (voto a alcalde)</h3>
 <table>
 <thead>
 <tr class="header">
-<th>Comuna</th>
-<th>Asunción</th>
-<th>Persona</th>
-<th>Fila del panel</th>
+<th>Año</th>
+<th>Izquierda</th>
+<th>Derecha</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Til Til</td>
-<td>2020</td>
-<td>Eva Aburto</td>
-<td>2021</td>
+<td>2004</td>
+<td>A, C</td>
+<td>B</td>
 </tr>
 <tr class="even">
-<td>Dalcahue</td>
-<td>2021</td>
-<td>Susana Vera</td>
-<td>2024</td>
+<td>2008</td>
+<td>C, D, F</td>
+<td>E</td>
 </tr>
 <tr class="odd">
-<td>El Monte</td>
-<td>2022</td>
-<td>Zandra Maulén</td>
+<td>2012</td>
+<td>A, C, E, F, G</td>
+<td>H</td>
+</tr>
+<tr class="even">
+<td>2016</td>
+<td>C, E, K, M, O, P, R</td>
+<td>F, I</td>
+</tr>
+<tr class="odd">
+<td>2021</td>
+<td>K, M, XS, XU, XY, XZ, ZB</td>
+<td>XE, XO, XX, YC</td>
+</tr>
+<tr class="even">
 <td>2024</td>
+<td>B, H, K</td>
+<td>F, Y, Z</td>
 </tr>
 </tbody>
 </table>
 </div>
-<div id="antes-de-compartir-resultados" class="section level2">
-<h2>Antes de compartir resultados</h2>
+</div>
+<div id="comprobaciones" class="section level2">
+<h2>Comprobaciones</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Comprobación</th>
+<th>Resultado en las bases revisadas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B1: filas y variables</td>
+<td>74.240 y 19</td>
+</tr>
+<tr class="even">
+<td>Panel B2: filas y variables</td>
+<td>2.070 y 33</td>
+</tr>
+<tr class="odd">
+<td>B2 con contexto: filas y variables</td>
+<td>2.070 y 59</td>
+</tr>
+<tr class="even">
+<td>Duplicados de cut + anio en B2</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Identificadores con ambos sexos en B1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Columnas del panel iguales en la base con contexto</td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="limitaciones" class="section level2">
+<h2>Limitaciones</h2>
 <ul>
-<li>Revisar que haya una sola fila por <code>cut</code> y
-<code>anio</code> en B2 (2.070 filas).</li>
-<li>Revisar los valores faltantes por año.</li>
+<li>pct_mujeres_educ_sup_c2002 supera 1 en 3 filas (Río Verde y Torres
+del Paine). Revisar.</li>
+<li>Las variables rotuladas c2002 cambian entre años. pct_rural_c2002
+(SINIM, basada en proyecciones del Censo 2002) varía en la mayoría de
+las comunas, con saltos grandes entre 2012 y 2021: confirmar la fuente
+de cada año. Está vacía en 2016.</li>
+<li>Las variables _c2024 son posteriores a las elecciones; no tratarlas
+como línea base.</li>
+<li>voto_obligatorio vale 1 solo en 2024, según la planilla; no refleja
+el voto obligatorio de 2004 y 2008.</li>
+<li>alcaldesa_por_reemplazo es parcial: 3 filas con 1 y el resto NA (sin
+verificar).</li>
+<li>participacion_lag existe desde 2016 y tiene 9 faltantes
+adicionales.</li>
+<li>n_alcaldesas_previas cuenta períodos con alcaldesas, no personas
+distintas.</li>
+<li>Confirmar la unidad de gasto_municipal_pc y que pobreza estuviera
+publicada antes de cada elección.</li>
 </ul>
+</div>
+<div id="diccionario-b1_candidaturas" class="section level2">
+<h2>Diccionario: B1_candidaturas</h2>
+<div id="identificación" class="section level3">
+<h3>Identificación</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cut</code></td>
+<td>numérica</td>
+<td>Código Único Territorial de la comuna</td>
+<td>00, 02</td>
+</tr>
+<tr class="even">
+<td><code>comuna</code></td>
+<td>texto</td>
+<td>Nombre de la comuna</td>
+<td>00, 02</td>
+</tr>
+<tr class="odd">
+<td><code>region</code></td>
+<td>texto</td>
+<td>Región de la comuna</td>
+<td>00, 02</td>
+</tr>
+<tr class="even">
+<td><code>anio</code></td>
+<td>numérica</td>
+<td>Año de la elección</td>
+<td>00, 02</td>
+</tr>
+<tr class="odd">
+<td><code>cargo</code></td>
+<td>texto</td>
+<td>Cargo al que se postula</td>
+<td>02</td>
+</tr>
+<tr class="even">
+<td><code>id_persona</code></td>
+<td>numérica</td>
+<td>Identificador de la persona</td>
+<td>00, 02</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="persona-y-candidatura" class="section level3">
+<h3>Persona y candidatura</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>nombre</code></td>
+<td>texto</td>
+<td>Nombre de la persona candidata</td>
+<td>00, 02</td>
+</tr>
+<tr class="even">
+<td><code>sexo</code></td>
+<td>texto</td>
+<td>Sexo: M mujer, H hombre</td>
+<td>00, 02</td>
+</tr>
+<tr class="odd">
+<td><code>sexo_fuente</code></td>
+<td>texto</td>
+<td>Fuente del sexo</td>
+<td>02</td>
+</tr>
+<tr class="even">
+<td><code>partido</code></td>
+<td>texto</td>
+<td>Partido o condición de independiente</td>
+<td>00, 02</td>
+</tr>
+<tr class="odd">
+<td><code>pacto</code></td>
+<td>texto</td>
+<td>Letra o código de la lista</td>
+<td>00, 02</td>
+</tr>
+<tr class="even">
+<td><code>independiente</code></td>
+<td>0/1</td>
+<td>1 si es independiente</td>
+<td>02</td>
+</tr>
+<tr class="odd">
+<td><code>indep_fuera_pacto</code></td>
+<td>0/1</td>
+<td>1 si es independiente fuera de pacto</td>
+<td>02</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="resultados" class="section level3">
+<h3>Resultados</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>votos</code></td>
+<td>numérica</td>
+<td>Votos obtenidos</td>
+<td>00, 02</td>
+</tr>
+<tr class="even">
+<td><code>pct_votos</code></td>
+<td>numérica</td>
+<td>Proporción de votos válidos</td>
+<td>00, 02</td>
+</tr>
+<tr class="odd">
+<td><code>electo</code></td>
+<td>0/1</td>
+<td>1 si resultó electo/a</td>
+<td>02</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="trayectoria" class="section level3">
+<h3>Trayectoria</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>incumbente</code></td>
+<td>0/1</td>
+<td>1 si fue electo/a para el mismo cargo y comuna en la elección
+anterior</td>
+<td>02</td>
+</tr>
+<tr class="even">
+<td><code>concejal_previo</code></td>
+<td>0/1</td>
+<td>1 si fue concejal/a electo/a en la elección anterior</td>
+<td>02</td>
+</tr>
+<tr class="odd">
+<td><code>fue_alcaldesa_1992_2000</code></td>
+<td>0/1</td>
+<td>1 si fue alcaldesa entre 1992 y 2000</td>
+<td>01, 02</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="diccionario-b2_panel_comunas_contexto" class="section level2">
+<h2>Diccionario: B2_panel_comunas_contexto</h2>
+<p>Las variables marcadas en el libro de códigos como parte del panel
+también están en <code>B2_panel_comunas</code>.</p>
+<div id="identificación-1" class="section level3">
+<h3>Identificación</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cut</code></td>
+<td>numérica</td>
+<td>Código Único Territorial</td>
+<td>02, 04</td>
+</tr>
+<tr class="even">
+<td><code>comuna</code></td>
+<td>texto</td>
+<td>Nombre de la comuna</td>
+<td>02, 04</td>
+</tr>
+<tr class="odd">
+<td><code>region</code></td>
+<td>texto</td>
+<td>Región</td>
+<td>02, 04</td>
+</tr>
+<tr class="even">
+<td><code>anio</code></td>
+<td>numérica</td>
+<td>Año de la elección</td>
+<td>02, 04</td>
+</tr>
+<tr class="odd">
+<td><code>ciclo</code></td>
+<td>numérica</td>
+<td>Número de elección: 1 (2004) a 6 (2024)</td>
+<td>04</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="alcalde-o-alcaldesa-electa" class="section level3">
+<h3>Alcalde o alcaldesa electa</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>id_persona</code></td>
+<td>numérica</td>
+<td>Identificador de quien ganó la alcaldía</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>nombre_alcalde</code></td>
+<td>texto</td>
+<td>Nombre de quien ganó</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>sexo_alcalde</code></td>
+<td>texto</td>
+<td>Sexo de quien ganó: M o H</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>partido_alcalde</code></td>
+<td>texto</td>
+<td>Partido de quien ganó</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>pacto_alcalde</code></td>
+<td>texto</td>
+<td>Lista de quien ganó</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>independiente</code></td>
+<td>0/1</td>
+<td>1 si quien ganó es independiente</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>indep_fuera_pacto</code></td>
+<td>0/1</td>
+<td>1 si quien ganó es independiente fuera de pacto</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>votos_alcalde</code></td>
+<td>numérica</td>
+<td>Votos de quien ganó</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>pct_votos_alcalde</code></td>
+<td>numérica</td>
+<td>Proporción de votos de quien ganó</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>concejal_previo</code></td>
+<td>0/1</td>
+<td>1 si quien ganó era concejal/a</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>fue_alcaldesa_1992_2000</code></td>
+<td>0/1</td>
+<td>1 si la ganadora fue alcaldesa en 1992-2000</td>
+<td>05</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="candidaturas-y-resultado" class="section level3">
+<h3>Candidaturas y resultado</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>n_cand</code></td>
+<td>numérica</td>
+<td>Candidaturas a alcalde/sa</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>n_cand_mujeres</code></td>
+<td>numérica</td>
+<td>Candidatas a alcaldesa</td>
+<td>04</td>
+</tr>
+<tr class="odd">
+<td><code>pct_cand_mujeres</code></td>
+<td>numérica</td>
+<td>Proporción de candidatas</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>n_cand_mujeres_nuevas</code></td>
+<td>numérica</td>
+<td>Candidatas sin contar a la alcaldesa incumbente</td>
+<td>04</td>
+</tr>
+<tr class="odd">
+<td><code>pct_cand_mujeres_nuevas</code></td>
+<td>numérica</td>
+<td>Proporción de candidatas nuevas</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>alguna_candidata</code></td>
+<td>0/1</td>
+<td>1 si hubo al menos una candidata</td>
+<td>04</td>
+</tr>
+<tr class="odd">
+<td><code>alcaldesa_electa</code></td>
+<td>0/1</td>
+<td>1 si ganó una mujer</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>n_cand_concejalas</code></td>
+<td>numérica</td>
+<td>Candidatas a concejala</td>
+<td>04</td>
+</tr>
+<tr class="odd">
+<td><code>pct_cand_concejalas</code></td>
+<td>numérica</td>
+<td>Proporción de candidatas a concejal</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>n_concejalas_electas</code></td>
+<td>numérica</td>
+<td>Concejalas electas</td>
+<td>04</td>
+</tr>
+<tr class="odd">
+<td><code>unica_candidatura</code></td>
+<td>0/1</td>
+<td>1 si hubo una sola candidatura a alcalde</td>
+<td>04</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="historial-de-alcaldesas-e-incumbencia" class="section level3">
+<h3>Historial de alcaldesas e incumbencia</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>alcaldesa_1992_2000</code></td>
+<td>0/1</td>
+<td>1 si la comuna tuvo alcaldesa en 1992-2000</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>anio_primera_alcaldesa</code></td>
+<td>numérica</td>
+<td>Primera elección con alcaldesa; 0 si nunca</td>
+<td>01, 04</td>
+</tr>
+<tr class="odd">
+<td><code>alcaldesa_anterior</code></td>
+<td>0/1</td>
+<td>1 si la elección anterior la ganó una mujer</td>
+<td>01, 04</td>
+</tr>
+<tr class="even">
+<td><code>n_alcaldesas_previas</code></td>
+<td>numérica</td>
+<td>Alcaldesas electas acumuladas hasta t-1</td>
+<td>01, 04</td>
+</tr>
+<tr class="odd">
+<td><code>alcaldesa_por_reemplazo</code></td>
+<td>0/1</td>
+<td>1 si una mujer asumió por reemplazo en el período anterior</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>incumbente_postula</code></td>
+<td>0/1</td>
+<td>1 si postula quien ganó la elección anterior</td>
+<td>01, 04</td>
+</tr>
+<tr class="odd">
+<td><code>incumbente_mujer_postula</code></td>
+<td>0/1</td>
+<td>1 si postula la alcaldesa incumbente</td>
+<td>01, 04</td>
+</tr>
+<tr class="even">
+<td><code>incumbente_reelecto</code></td>
+<td>0/1</td>
+<td>1 si gana la persona incumbente</td>
+<td>01, 04</td>
+</tr>
+<tr class="odd">
+<td><code>incumbente_mujer_reelecta</code></td>
+<td>0/1</td>
+<td>1 si gana la alcaldesa incumbente</td>
+<td>01, 04</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="reglas-y-variables-electorales-rezagadas" class="section level3">
+<h3>Reglas y variables electorales rezagadas</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>limite_reeleccion</code></td>
+<td>0/1</td>
+<td>1 desde 2021</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>voto_obligatorio</code></td>
+<td>0/1</td>
+<td>1 en 2024</td>
+<td>04</td>
+</tr>
+<tr class="odd">
+<td><code>margen_victoria_lag</code></td>
+<td>numérica</td>
+<td>Margen entre primer y segundo lugar, elección anterior</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>pct_voto_derecha_lag</code></td>
+<td>numérica</td>
+<td>Voto a alcalde de derecha, elección anterior</td>
+<td>04</td>
+</tr>
+<tr class="odd">
+<td><code>pct_voto_izquierda_lag</code></td>
+<td>numérica</td>
+<td>Voto a alcalde de izquierda, elección anterior</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td><code>pct_voto_indep_lag</code></td>
+<td>numérica</td>
+<td>Voto a independientes, elección anterior</td>
+<td>04</td>
+</tr>
+<tr class="odd">
+<td><code>pct_nulos_blancos_lag</code></td>
+<td>numérica</td>
+<td>Nulos y blancos, elección anterior</td>
+<td>00, 04</td>
+</tr>
+<tr class="even">
+<td><code>participacion_lag</code></td>
+<td>numérica</td>
+<td>Participación en la elección anterior</td>
+<td>03, 04</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="contexto-comunal" class="section level3">
+<h3>Contexto comunal</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>poblacion</code></td>
+<td>numérica</td>
+<td>Población comunal, año t-1</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>pobreza</code></td>
+<td>numérica</td>
+<td>Tasa de pobreza (proporción)</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>dependencia_fcm</code></td>
+<td>numérica</td>
+<td>Dependencia del Fondo Común Municipal</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>distancia_capital_regional</code></td>
+<td>numérica</td>
+<td>Distancia a la capital regional</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>gasto_municipal_pc</code></td>
+<td>numérica</td>
+<td>Gasto municipal por habitante, año t-1</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>pct_rural_c2024</code></td>
+<td>numérica</td>
+<td>Proporción de población rural</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>pct_indigena_c2024</code></td>
+<td>numérica</td>
+<td>Proporción que se identifica como indígena</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>pct_mujeres_educ_sup_c2024</code></td>
+<td>numérica</td>
+<td>Mujeres 25+ con educación superior</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>tasa_ocup_femenina_c2024</code></td>
+<td>numérica</td>
+<td>Ocupación femenina</td>
+<td>05</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="escolaridad-y-serie-c2002" class="section level3">
+<h3>Escolaridad y serie c2002</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>escolaridad_18mas_c2024</code></td>
+<td>numérica</td>
+<td>Escolaridad promedio, 18 años o más (2024)</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td><code>pct_rural_c2002</code></td>
+<td>numérica</td>
+<td>Proporción de población rural según SINIM</td>
+<td>05</td>
+</tr>
+<tr class="odd">
+<td><code>pct_indigena_c2002</code></td>
+<td>numérica</td>
+<td>Proporción indígena (serie rotulada c2002)</td>
+<td>05 (base externa)</td>
+</tr>
+<tr class="even">
+<td><code>escolaridad_18mas_c2002</code></td>
+<td>numérica</td>
+<td>Escolaridad promedio, 18 años o más (serie rotulada c2002)</td>
+<td>05 (base externa)</td>
+</tr>
+<tr class="odd">
+<td><code>pct_mujeres_educ_sup_c2002</code></td>
+<td>numérica</td>
+<td>Mujeres con educación superior (serie rotulada c2002)</td>
+<td>05 (base externa)</td>
+</tr>
+<tr class="even">
+<td><code>tasa_ocup_femenina_c2002</code></td>
+<td>numérica</td>
+<td>Ocupación femenina (serie rotulada c2002)</td>
+<td>05 (base externa)</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 </div>
 
